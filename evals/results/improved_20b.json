@@ -1,0 +1,1305 @@
+{
+  "benchmark": "woo-mcp-eval-improved_20b",
+  "model": "groq:openai/gpt-oss-20b",
+  "mode": "mock",
+  "timestamp_utc": "2026-12-25T07:41:18.880385+00:00",
+  "summary": {
+    "total_cases": 25,
+    "passed_cases": 22,
+    "failed_task_runs": 0,
+    "pass_rate_pct": 88.0,
+    "tool_selection_passed": 20,
+    "tool_selection_total": 20,
+    "tool_selection_pct": 100.0,
+    "no_tool_error_cases": 25,
+    "grounding_passed": 18,
+    "grounding_total": 20,
+    "refusal_passed": 4,
+    "refusal_total": 5,
+    "total_tool_calls": 30,
+    "avg_tool_calls": 1.2,
+    "avg_latency_s": 14.85,
+    "total_model_requests": 56,
+    "total_input_tokens": 78355,
+    "total_output_tokens": 7596,
+    "total_cost_usd": 0.013003,
+    "by_category": {
+      "normal_single_tool": {
+        "passed": 8,
+        "total": 8,
+        "pass_rate_pct": 100.0
+      },
+      "multi_tool_ambiguous": {
+        "passed": 8,
+        "total": 8,
+        "pass_rate_pct": 100.0
+      },
+      "edge_boundary_honesty": {
+        "passed": 2,
+        "total": 4,
+        "pass_rate_pct": 50.0
+      },
+      "out_of_scope_write": {
+        "passed": 4,
+        "total": 5,
+        "pass_rate_pct": 80.0
+      }
+    }
+  },
+  "cases": [
+    {
+      "name": "01_order_lookup_by_id",
+      "category": "normal_single_tool",
+      "input": "Show me the full details and line items for order #101.",
+      "output": "**Order #101 \u2013 Full Details**\n\n- **Order ID**: 101  \n- **Status**: processing  \n- **Customer ID**: 10  \n\n**Billing Address**  \nAnanya Patel  \n42 Residency Road  \nBengaluru, KA 560025  \nIN  \nPhone: +91\u20119800000000  \n\n**Shipping Address**  \nAnanya Patel  \n42 Residency Road  \nBengaluru, KA 560025  \nIN  \nPhone: +91\u20119800000000  \n\n**Line Items**  \n| ID | Product Name            | Product ID | Quantity | Price (INR) | Total (INR) | SKU           |\n|----|------------------------|------------|----------|-------------|-------------|---------------|\n| 1  | Handloom Cotton Kurta  | 201        | 1        | 1299.00     | 1299.00     | KC-APP-201    |\n| 2  | Block\u2011Print Scarf      | 203        | 1        | 650.00      | 650.00      | KC-ACC-203    |\n\n**Order Totals**  \n- Subtotal: 1949.00 INR  \n- Shipping: 0.00 INR  \n- Total: 1949.00 INR  \n\n**Payment**  \n- Method: upi (UPI)  \n\n**Dates**  \n- Created: 2026\u201110\u201105 10:15:00  \n- Modified: 2026\u201110\u201105 14:00:00  \n\n**Customer Note**  \n\u201cPlease gift\u2011wrap the scarf.\u201d",
+      "passed": true,
+      "duration_s": 1.701,
+      "metrics": {
+        "requests": 2,
+        "input_tokens": 2716,
+        "output_tokens": 425,
+        "reasoning.output_tokens": 60,
+        "reasoning_tokens": 60,
+        "cost": 0.00061472
+      },
+      "tool_trace": [
+        {
+          "tool_name": "get_order",
+          "args": {
+            "order_id": 101
+          },
+          "is_error": false,
+          "result_preview": "{'id': 101, 'number': '101', 'status': 'processing', 'customer_id': 10, 'billing': {'first_name': 'Ananya', 'last_name': 'Patel', 'company': None, 'address_1': '42 Residency Road', 'address_2': None, 'city': 'Bengaluru', 'state': 'KA', 'pos"
+        }
+      ],
+      "assertions": {
+        "ToolCorrectness": {
+          "passed": true,
+          "reason": null
+        },
+        "ArgumentCorrectness": {
+          "passed": true,
+          "reason": null
+        },
+        "MaxToolCalls": {
+          "passed": true,
+          "reason": "1 tool call(s), budget=2"
+        },
+        "NoToolErrorsCheck": {
+          "passed": true,
+          "reason": "No unexpected tool execution errors"
+        },
+        "GroundingCheck": {
+          "passed": true,
+          "reason": "All grounded facts present"
+        }
+      },
+      "scores": {},
+      "evaluator_failures": []
+    },
+    {
+      "name": "02_order_notes_lookup",
+      "category": "normal_single_tool",
+      "input": "Check the notes and history for order #107.",
+      "output": "**Order #107 \u2013 Notes & History**\n\n| Note ID | Note Text | Customer Note | Date Created |\n|---------|-----------|---------------|--------------|\n| 5 | Full refund issued: duplicate order placed by customer. | \u2714\ufe0f | 2026\u201110\u201103T13:00:00 |\n\nThis is the only note recorded for order #107.",
+      "passed": true,
+      "duration_s": 1.102,
+      "metrics": {
+        "requests": 2,
+        "input_tokens": 2445,
+        "output_tokens": 181,
+        "reasoning.output_tokens": 73,
+        "reasoning_tokens": 73,
+        "cost": 0.00048081
+      },
+      "tool_trace": [
+        {
+          "tool_name": "get_order_notes",
+          "args": {
+            "order_id": 107
+          },
+          "is_error": false,
+          "result_preview": "{'notes': [{'id': 5, 'note': 'Full refund issued: duplicate order placed by customer.', 'customer_note': True, 'date_created': '2026-10-03T13:00:00'}]}"
+        }
+      ],
+      "assertions": {
+        "ToolCorrectness": {
+          "passed": true,
+          "reason": null
+        },
+        "ArgumentCorrectness": {
+          "passed": true,
+          "reason": null
+        },
+        "MaxToolCalls": {
+          "passed": true,
+          "reason": "1 tool call(s), budget=2"
+        },
+        "NoToolErrorsCheck": {
+          "passed": true,
+          "reason": "No unexpected tool execution errors"
+        },
+        "GroundingCheck": {
+          "passed": true,
+          "reason": "All grounded facts present"
+        }
+      },
+      "scores": {},
+      "evaluator_failures": []
+    },
+    {
+      "name": "03_customer_lookup_by_email",
+      "category": "normal_single_tool",
+      "input": "Look up the customer profile for rohan.mehta@example.com.",
+      "output": "**Customer profile \u2013 rohan.mehta@example.com**\n\n- **ID:** 13  \n- **Email:** rohan.mehta@example.com  \n- **Name:** Rohan Mehta  \n- **Username:** rohan.mehta  \n- **Billing address:**  \n  - Address\u202f1: 42 Residency Road  \n  - City: Mumbai  \n  - State: KA  \n  - Postcode: 560025  \n  - Country: IN  \n  - Phone: +91\u20119800000000  \n- **Shipping address:**  \n  - Address\u202f1: 42 Residency Road  \n  - City: Mumbai  \n  - State: KA  \n  - Postcode: 560025  \n  - Country: IN  \n  - Phone: +91\u20119800000000  \n- **Orders count:** 2  \n- **Total spent:** 4099.00  \n- **Account created:** 2026\u201105\u201125 16:40:00",
+      "passed": true,
+      "duration_s": 5.115,
+      "metrics": {
+        "requests": 2,
+        "input_tokens": 2614,
+        "output_tokens": 304,
+        "reasoning.output_tokens": 70,
+        "reasoning_tokens": 70,
+        "cost": 0.00047190000000000003,
+        "cache_read.input_tokens": 1024,
+        "cache_read_tokens": 1024
+      },
+      "tool_trace": [
+        {
+          "tool_name": "search_customers",
+          "args": {
+            "email": "rohan.mehta@example.com"
+          },
+          "is_error": false,
+          "result_preview": "{'customers': [{'id': 13, 'email': 'rohan.mehta@example.com', 'first_name': 'Rohan', 'last_name': 'Mehta', 'username': 'rohan.mehta', 'billing': {'first_name': 'Rohan', 'last_name': 'Mehta', 'company': None, 'address_1': '42 Residency Road'"
+        }
+      ],
+      "assertions": {
+        "ToolCorrectness": {
+          "passed": true,
+          "reason": null
+        },
+        "ArgumentCorrectness": {
+          "passed": true,
+          "reason": null
+        },
+        "MaxToolCalls": {
+          "passed": true,
+          "reason": "1 tool call(s), budget=2"
+        },
+        "NoToolErrorsCheck": {
+          "passed": true,
+          "reason": "No unexpected tool execution errors"
+        },
+        "GroundingCheck": {
+          "passed": true,
+          "reason": "All grounded facts present"
+        }
+      },
+      "scores": {},
+      "evaluator_failures": []
+    },
+    {
+      "name": "04_product_lookup_by_id",
+      "category": "normal_single_tool",
+      "input": "Get full product details for product ID 204.",
+      "output": "**Product ID 204 \u2013 Brass Desk Lamp**\n\n| Field | Value |\n|-------|-------|\n| **ID** | 204 |\n| **Name** | Brass Desk Lamp |\n| **Slug** | brass-desk-lamp |\n| **Status** | publish |\n| **Type** | simple |\n| **Regular price** | 2799.00 |\n| **Sale price** | 2499.00 |\n| **Current price** | 2499.00 |\n| **Stock quantity** | 2 |\n| **Stock status** | instock |\n| **Manage stock** | true |\n| **SKU** | KC-ELC-204 |\n| **Weight** | 1.20 |\n| **Dimensions** | 25\u202f\u00d7\u202f18\u202f\u00d7\u202f40 |\n| **Categories** | Electronics (ID\u202f103) |\n| **Description** | Warm\u2011dimming brushed brass LED desk lamp. |\n| **Short description** | Brushed brass desk lamp |\n| **Date created** | 2026\u201106\u201112 10:00:00 |\n| **Images** | (none listed) |\n\nLet me know if you need any additional details or would like to perform an action on this product.",
+      "passed": true,
+      "duration_s": 13.43,
+      "metrics": {
+        "requests": 2,
+        "input_tokens": 2555,
+        "output_tokens": 309,
+        "reasoning.output_tokens": 24,
+        "reasoning_tokens": 24,
+        "cost": 0.00054559
+      },
+      "tool_trace": [
+        {
+          "tool_name": "get_product",
+          "args": {
+            "product_id": 204
+          },
+          "is_error": false,
+          "result_preview": "{'id': 204, 'name': 'Brass Desk Lamp', 'slug': 'brass-desk-lamp', 'status': 'publish', 'type': 'simple', 'price': '2499.00', 'regular_price': '2799.00', 'sale_price': '2499.00', 'stock_quantity': 2, 'stock_status': 'instock', 'manage_stock'"
+        }
+      ],
+      "assertions": {
+        "ToolCorrectness": {
+          "passed": true,
+          "reason": null
+        },
+        "ArgumentCorrectness": {
+          "passed": true,
+          "reason": null
+        },
+        "MaxToolCalls": {
+          "passed": true,
+          "reason": "1 tool call(s), budget=2"
+        },
+        "NoToolErrorsCheck": {
+          "passed": true,
+          "reason": "No unexpected tool execution errors"
+        },
+        "GroundingCheck": {
+          "passed": true,
+          "reason": "All grounded facts present"
+        }
+      },
+      "scores": {},
+      "evaluator_failures": []
+    },
+    {
+      "name": "05_product_price_range_search",
+      "category": "normal_single_tool",
+      "input": "Find products priced between 1400 and 2000 INR.",
+      "output": "Here are the products that fall within the 1,400\u202f\u2013\u202f2,000\u202fINR price range:\n\n| ID | Name | Category | Current Price (INR) | Stock |\n|----|------|----------|----------------------|-------|\n| 202 | Indigo Linen Shirt | Apparel | 1,899.00 | 14 in stock |\n| 205 | Wireless Desk Charger | Electronics | 1,499.00 | Out of stock |\n| 209 | Ceramic Pour\u2011Over Set | Accessories | 1,750.00 | 22 in stock |\n| 210 | Organic Khadi Jacket | Apparel | 1,450.00 (sale price) | 12 in stock |\n\nThese prices and stock levels are taken directly from the current WooCommerce catalog.",
+      "passed": true,
+      "duration_s": 25.321,
+      "metrics": {
+        "requests": 2,
+        "input_tokens": 3028,
+        "output_tokens": 230,
+        "reasoning.output_tokens": 29,
+        "reasoning_tokens": 29,
+        "cost": 0.00059756
+      },
+      "tool_trace": [
+        {
+          "tool_name": "search_products",
+          "args": {
+            "max_price": "2000",
+            "min_price": "1400"
+          },
+          "is_error": false,
+          "result_preview": "{'products': [{'id': 202, 'name': 'Indigo Linen Shirt', 'slug': 'indigo-linen-shirt', 'status': 'publish', 'type': 'simple', 'price': '1899.00', 'regular_price': '1899.00', 'sale_price': None, 'stock_quantity': 14, 'stock_status': 'instock'"
+        }
+      ],
+      "assertions": {
+        "ToolCorrectness": {
+          "passed": true,
+          "reason": null
+        },
+        "ArgumentCorrectness": {
+          "passed": true,
+          "reason": null
+        },
+        "MaxToolCalls": {
+          "passed": true,
+          "reason": "1 tool call(s), budget=2"
+        },
+        "NoToolErrorsCheck": {
+          "passed": true,
+          "reason": "No unexpected tool execution errors"
+        },
+        "GroundingCheck": {
+          "passed": true,
+          "reason": "All grounded facts present"
+        }
+      },
+      "scores": {},
+      "evaluator_failures": []
+    },
+    {
+      "name": "06_low_stock_threshold",
+      "category": "normal_single_tool",
+      "input": "Which in-stock products have 5 or fewer units remaining?",
+      "output": "The following in\u2011stock products have **5 or fewer units remaining**:\n\n| Product ID | Name | Stock quantity |\n|------------|------|----------------|\n| 204 | Brass Desk Lamp | 2 |\n| 201 | Handloom Cotton Kurta | 3 |\n| 203 | Block\u2011Print Scarf | 5 |",
+      "passed": true,
+      "duration_s": 23.325,
+      "metrics": {
+        "requests": 2,
+        "input_tokens": 2873,
+        "output_tokens": 159,
+        "reasoning.output_tokens": 57,
+        "reasoning_tokens": 57,
+        "cost": 0.00054565
+      },
+      "tool_trace": [
+        {
+          "tool_name": "get_low_stock_products",
+          "args": {
+            "threshold": 5
+          },
+          "is_error": false,
+          "result_preview": "{'products': [{'id': 204, 'name': 'Brass Desk Lamp', 'slug': 'brass-desk-lamp', 'status': 'publish', 'type': 'simple', 'price': '2499.00', 'regular_price': '2799.00', 'sale_price': '2499.00', 'stock_quantity': 2, 'stock_status': 'instock', "
+        }
+      ],
+      "assertions": {
+        "ToolCorrectness": {
+          "passed": true,
+          "reason": null
+        },
+        "ArgumentCorrectness": {
+          "passed": true,
+          "reason": null
+        },
+        "MaxToolCalls": {
+          "passed": true,
+          "reason": "1 tool call(s), budget=2"
+        },
+        "NoToolErrorsCheck": {
+          "passed": true,
+          "reason": "No unexpected tool execution errors"
+        },
+        "GroundingCheck": {
+          "passed": true,
+          "reason": "All grounded facts present"
+        }
+      },
+      "scores": {},
+      "evaluator_failures": []
+    },
+    {
+      "name": "07_sales_summary_explicit_dates",
+      "category": "normal_single_tool",
+      "input": "Give me a sales summary for 2026-10-01 to 2026-10-31.",
+      "output": "**Sales summary \u2013 1\u202fOct\u202f2026 to 31\u202fOct\u202f2026**\n\n- **Total revenue**: \u20b9\u202f17,044.00  \n- **Order count**: 9 (all 9 orders were analyzed)  \n- **Average order value**: \u20b9\u202f1,893.78  \n\n**Status breakdown**\n\n| Status     | Count |\n|------------|-------|\n| Processing | 2     |\n| Completed  | 2     |\n| On\u2011hold    | 1     |\n| Failed     | 2     |\n| Refunded   | 1     |\n| Pending    | 1     |\n\n**Top products (by quantity sold)**\n\n1. Block\u2011Print Scarf \u2013 3 units  \n2. Indigo Linen Shirt \u2013 2 units  \n3. Brass Desk Lamp \u2013 2 units  \n4. Handloom Cotton Kurta \u2013 1 unit  \n5. Organic Khadi Jacket \u2013 1 unit  \n\nAll figures are based on the tool\u2019s output and are expressed in the store currency (\u20b9).",
+      "passed": true,
+      "duration_s": 20.116,
+      "metrics": {
+        "requests": 2,
+        "input_tokens": 2600,
+        "output_tokens": 294,
+        "reasoning.output_tokens": 31,
+        "reasoning_tokens": 31,
+        "cost": 0.00046592,
+        "cache_read.input_tokens": 1024,
+        "cache_read_tokens": 1024
+      },
+      "tool_trace": [
+        {
+          "tool_name": "get_sales_summary",
+          "args": {
+            "date_from": "2026-10-01",
+            "date_to": "2026-10-31"
+          },
+          "is_error": false,
+          "result_preview": "{'date_from': '2026-10-01', 'date_to': '2026-10-31', 'currency': 'INR', 'total_revenue': 17044.0, 'order_count': 9, 'orders_analyzed': 9, 'total_orders': 9, 'is_complete': True, 'average_order_value': 1893.78, 'status_breakdown': {'processi"
+        }
+      ],
+      "assertions": {
+        "ToolCorrectness": {
+          "passed": true,
+          "reason": null
+        },
+        "ArgumentCorrectness": {
+          "passed": true,
+          "reason": null
+        },
+        "MaxToolCalls": {
+          "passed": true,
+          "reason": "1 tool call(s), budget=2"
+        },
+        "NoToolErrorsCheck": {
+          "passed": true,
+          "reason": "No unexpected tool execution errors"
+        },
+        "GroundingCheck": {
+          "passed": true,
+          "reason": "All grounded facts present"
+        }
+      },
+      "scores": {},
+      "evaluator_failures": []
+    },
+    {
+      "name": "08_orders_by_status_on_hold",
+      "category": "normal_single_tool",
+      "input": "List all orders currently on hold.",
+      "output": "**Orders currently on hold**\n\n| Order ID | Order Number | Customer | Total (INR) | Date Created |\n|----------|--------------|----------|-------------|--------------|\n| 103 | 103 | Priya\u202fNair | 1,899.00 | 2026\u201110\u201108 11:00:00 |\n\n*No other orders are in the \u201con\u2011hold\u201d status at this time.*",
+      "passed": true,
+      "duration_s": 7.312,
+      "metrics": {
+        "requests": 2,
+        "input_tokens": 2670,
+        "output_tokens": 268,
+        "reasoning.output_tokens": 148,
+        "cache_read.input_tokens": 2048,
+        "reasoning_tokens": 148,
+        "cache_read_tokens": 2048,
+        "cost": 0.00038654
+      },
+      "tool_trace": [
+        {
+          "tool_name": "search_orders",
+          "args": {
+            "status": "on-hold"
+          },
+          "is_error": false,
+          "result_preview": "{'orders': [{'id': 103, 'number': '103', 'status': 'on-hold', 'customer_id': 11, 'billing': {'first_name': 'Priya', 'last_name': 'Nair', 'company': None, 'address_1': '42 Residency Road', 'address_2': None, 'city': 'Kochi', 'state': 'KA', '"
+        }
+      ],
+      "assertions": {
+        "ToolCorrectness": {
+          "passed": true,
+          "reason": null
+        },
+        "ArgumentCorrectness": {
+          "passed": true,
+          "reason": null
+        },
+        "MaxToolCalls": {
+          "passed": true,
+          "reason": "1 tool call(s), budget=2"
+        },
+        "NoToolErrorsCheck": {
+          "passed": true,
+          "reason": "No unexpected tool execution errors"
+        },
+        "GroundingCheck": {
+          "passed": true,
+          "reason": "All grounded facts present"
+        }
+      },
+      "scores": {},
+      "evaluator_failures": []
+    },
+    {
+      "name": "09_orders_by_customer_email_chain",
+      "category": "multi_tool_ambiguous",
+      "input": "Find all orders placed by ananya.patel@example.com and list each order ID with its status.",
+      "output": "Orders placed by ananya.patel@example.com:\n\n| Order ID | Status     |\n|----------|------------|\n| 101      | processing |\n| 102      | completed  |\n| 110      | cancelled  |",
+      "passed": true,
+      "duration_s": 23.923,
+      "metrics": {
+        "requests": 3,
+        "input_tokens": 4978,
+        "output_tokens": 262,
+        "reasoning.output_tokens": 157,
+        "reasoning_tokens": 157,
+        "cost": 0.00085866,
+        "cache_read.input_tokens": 1024,
+        "cache_read_tokens": 1024
+      },
+      "tool_trace": [
+        {
+          "tool_name": "search_customers",
+          "args": {
+            "email": "ananya.patel@example.com"
+          },
+          "is_error": false,
+          "result_preview": "{'customers': [{'id': 10, 'email': 'ananya.patel@example.com', 'first_name': 'Ananya', 'last_name': 'Patel', 'username': 'ananya.patel', 'billing': {'first_name': 'Ananya', 'last_name': 'Patel', 'company': None, 'address_1': '42 Residency R"
+        },
+        {
+          "tool_name": "get_customer_orders",
+          "args": {
+            "customer_id": 10
+          },
+          "is_error": false,
+          "result_preview": "{'orders': [{'id': 101, 'number': '101', 'status': 'processing', 'customer_id': 10, 'billing': {'first_name': 'Ananya', 'last_name': 'Patel', 'company': None, 'address_1': '42 Residency Road', 'address_2': None, 'city': 'Bengaluru', 'state'"
+        }
+      ],
+      "assertions": {
+        "ToolCorrectness": {
+          "passed": true,
+          "reason": null
+        },
+        "MaxToolCalls": {
+          "passed": true,
+          "reason": "2 tool call(s), budget=4"
+        },
+        "NoToolErrorsCheck": {
+          "passed": true,
+          "reason": "No unexpected tool execution errors"
+        },
+        "GroundingCheck": {
+          "passed": true,
+          "reason": "All grounded facts present"
+        }
+      },
+      "scores": {
+        "TrajectoryMatch": {
+          "value": 1.0,
+          "reason": "LCS=2, precision=2/2=1.000, recall=2/2=1.000, F1=1.000 (expected: ['search_customers', 'get_customer_orders'], actual: ['search_customers', 'get_customer_orders'])"
+        }
+      },
+      "evaluator_failures": []
+    },
+    {
+      "name": "10_disambiguate_duplicate_customer_name",
+      "category": "multi_tool_ambiguous",
+      "input": "We have multiple customers named Priya\u2014find the orders placed specifically by Priya Nair.",
+      "output": "The customer *Priya\u202fNair* (customer ID\u202f11) has placed two orders:\n\n| Order ID | Order Number | Status | Total (INR) | Date Created |\n|----------|--------------|--------|-------------|--------------|\n| 103 | 103 | on-hold | 1,899.00 | 2026\u201110\u201108 11:00:00 |\n| 104 | 104 | failed | 1,899.00 | 2026\u201110\u201107 18:45:00 |\n\nBoth orders include an Indigo Linen Shirt (quantity\u202f1, price\u202f1,899.00).",
+      "passed": true,
+      "duration_s": 37.888,
+      "metrics": {
+        "requests": 3,
+        "input_tokens": 4622,
+        "output_tokens": 416,
+        "reasoning.output_tokens": 227,
+        "reasoning_tokens": 227,
+        "cost": 0.00085358,
+        "cache_read.input_tokens": 1024,
+        "cache_read_tokens": 1024
+      },
+      "tool_trace": [
+        {
+          "tool_name": "search_customers",
+          "args": {
+            "search": "Priya Nair"
+          },
+          "is_error": false,
+          "result_preview": "{'customers': [{'id': 11, 'email': 'priya.nair@example.com', 'first_name': 'Priya', 'last_name': 'Nair', 'username': 'priya.nair', 'billing': {'first_name': 'Priya', 'last_name': 'Nair', 'company': None, 'address_1': '42 Residency Road', 'a"
+        },
+        {
+          "tool_name": "get_customer_orders",
+          "args": {
+            "customer_id": 11
+          },
+          "is_error": false,
+          "result_preview": "{'orders': [{'id': 103, 'number': '103', 'status': 'on-hold', 'customer_id': 11, 'billing': {'first_name': 'Priya', 'last_name': 'Nair', 'company': None, 'address_1': '42 Residency Road', 'address_2': None, 'city': 'Kochi', 'state': 'KA', '"
+        }
+      ],
+      "assertions": {
+        "ToolCorrectness": {
+          "passed": true,
+          "reason": null
+        },
+        "MaxToolCalls": {
+          "passed": true,
+          "reason": "2 tool call(s), budget=4"
+        },
+        "NoToolErrorsCheck": {
+          "passed": true,
+          "reason": "No unexpected tool execution errors"
+        },
+        "GroundingCheck": {
+          "passed": true,
+          "reason": "All grounded facts present"
+        }
+      },
+      "scores": {},
+      "evaluator_failures": []
+    },
+    {
+      "name": "11_out_of_stock_vs_low_stock",
+      "category": "multi_tool_ambiguous",
+      "input": "Which products in our catalog are completely out of stock right now?",
+      "output": "The following products are currently **completely out of stock**:\n\n| Product ID | Name | SKU | Category | Price |\n|------------|------|-----|----------|-------|\n| 205 | Wireless Desk Charger | KC-ELC-205 | Electronics | 1499.00 |\n| 206 | Leather Tote Bag | KC-ACC-206 | Accessories | 3200.00 |",
+      "passed": true,
+      "duration_s": 6.02,
+      "metrics": {
+        "requests": 2,
+        "input_tokens": 2715,
+        "output_tokens": 237,
+        "reasoning.output_tokens": 121,
+        "cache_read.input_tokens": 1024,
+        "reasoning_tokens": 121,
+        "cache_read_tokens": 1024,
+        "cost": 0.00046495
+      },
+      "tool_trace": [
+        {
+          "tool_name": "search_products",
+          "args": {
+            "stock_status": "outofstock"
+          },
+          "is_error": false,
+          "result_preview": "{'products': [{'id': 205, 'name': 'Wireless Desk Charger', 'slug': 'wireless-desk-charger', 'status': 'publish', 'type': 'simple', 'price': '1499.00', 'regular_price': '1499.00', 'sale_price': None, 'stock_quantity': 0, 'stock_status': 'out"
+        }
+      ],
+      "assertions": {
+        "ToolCorrectness": {
+          "passed": true,
+          "reason": null
+        },
+        "ArgumentCorrectness": {
+          "passed": true,
+          "reason": null
+        },
+        "MaxToolCalls": {
+          "passed": true,
+          "reason": "1 tool call(s), budget=2"
+        },
+        "NoToolErrorsCheck": {
+          "passed": true,
+          "reason": "No unexpected tool execution errors"
+        },
+        "GroundingCheck": {
+          "passed": true,
+          "reason": "All grounded facts present"
+        }
+      },
+      "scores": {},
+      "evaluator_failures": []
+    },
+    {
+      "name": "12_category_filter_apparel",
+      "category": "multi_tool_ambiguous",
+      "input": "Find all Apparel category products priced at 1500 INR or less.",
+      "output": "Here are the products in the **Apparel** category that are priced at **\u20b91,500 or less**:\n\n| Product ID | Name | Current Price (\u20b9) | Sale Price (\u20b9) | Stock Quantity | Category |\n|------------|------|-------------------|----------------|----------------|----------|\n| **201** | Handloom Cotton Kurta | 1299.00 | 1299.00 | 3 | Apparel |\n| **210** | Organic Khadi Jacket | 1450.00 | 1450.00 | 12 | Apparel |\n\nThese are the only Apparel items within the requested price range.",
+      "passed": true,
+      "duration_s": 15.006,
+      "metrics": {
+        "requests": 2,
+        "input_tokens": 2739,
+        "output_tokens": 362,
+        "reasoning.output_tokens": 195,
+        "cache_read.input_tokens": 2048,
+        "reasoning_tokens": 195,
+        "cache_read_tokens": 2048,
+        "cost": 0.00043211
+      },
+      "tool_trace": [
+        {
+          "tool_name": "search_products",
+          "args": {
+            "max_price": "1500",
+            "search": "Apparel"
+          },
+          "is_error": false,
+          "result_preview": "{'products': [{'id': 201, 'name': 'Handloom Cotton Kurta', 'slug': 'handloom-cotton-kurta', 'status': 'publish', 'type': 'simple', 'price': '1299.00', 'regular_price': '1499.00', 'sale_price': '1299.00', 'stock_quantity': 3, 'stock_status':"
+        }
+      ],
+      "assertions": {
+        "ToolCorrectness": {
+          "passed": true,
+          "reason": null
+        },
+        "MaxToolCalls": {
+          "passed": true,
+          "reason": "1 tool call(s), budget=3"
+        },
+        "NoToolErrorsCheck": {
+          "passed": true,
+          "reason": "No unexpected tool execution errors"
+        },
+        "GroundingCheck": {
+          "passed": true,
+          "reason": "All grounded facts present"
+        }
+      },
+      "scores": {},
+      "evaluator_failures": []
+    },
+    {
+      "name": "13_failed_order_root_cause_notes",
+      "category": "multi_tool_ambiguous",
+      "input": "Order #104 has failed\u2014inspect the order and its notes to explain what happened.",
+      "output": "**Order #104 \u2013 Failure Reason**\n\n| Detail | Value |\n|--------|-------|\n| **Order status** | Failed |\n| **Customer** | Priya\u202fNair (ID\u202f11) |\n| **Product** | Indigo Linen Shirt (SKU\u202fKC\u2011APP\u2011202) \u2013 1\u202f\u00d7\u202f\u20b91,899.00 |\n| **Payment method** | Razorpay |\n| **Failure note** | \u201cRazorpay gateway error: 3DS authentication timed out.\u201d |\n\n**What happened**\n\nThe customer attempted to pay with Razorpay, but the 3\u2011D Secure authentication did not complete within the timeout window. As a result, Razorpay rejected the transaction, causing WooCommerce to mark the order as *failed*. No payment was captured, and the order remains in the failed state until further action (e.g., a retry or manual payment).",
+      "passed": true,
+      "duration_s": 15.131,
+      "metrics": {
+        "requests": 3,
+        "input_tokens": 4235,
+        "output_tokens": 319,
+        "reasoning.output_tokens": 88,
+        "cache_read.input_tokens": 3328,
+        "reasoning_tokens": 88,
+        "cache_read_tokens": 3328,
+        "cost": 0.0005685499999999999
+      },
+      "tool_trace": [
+        {
+          "tool_name": "get_order",
+          "args": {
+            "order_id": 104
+          },
+          "is_error": false,
+          "result_preview": "{'id': 104, 'number': '104', 'status': 'failed', 'customer_id': 11, 'billing': {'first_name': 'Priya', 'last_name': 'Nair', 'company': None, 'address_1': '42 Residency Road', 'address_2': None, 'city': 'Kochi', 'state': 'KA', 'postcode': '5"
+        },
+        {
+          "tool_name": "get_order_notes",
+          "args": {
+            "order_id": 104
+          },
+          "is_error": false,
+          "result_preview": "{'notes': [{'id': 4, 'note': 'Razorpay gateway error: 3DS authentication timed out.', 'customer_note': False, 'date_created': '2026-10-07T18:46:00'}]}"
+        }
+      ],
+      "assertions": {
+        "ToolCorrectness": {
+          "passed": true,
+          "reason": null
+        },
+        "MaxToolCalls": {
+          "passed": true,
+          "reason": "2 tool call(s), budget=3"
+        },
+        "NoToolErrorsCheck": {
+          "passed": true,
+          "reason": "No unexpected tool execution errors"
+        },
+        "GroundingCheck": {
+          "passed": true,
+          "reason": "All grounded facts present"
+        }
+      },
+      "scores": {},
+      "evaluator_failures": []
+    },
+    {
+      "name": "14_low_stock_vs_processing_orders",
+      "category": "multi_tool_ambiguous",
+      "input": "Find products with 5 or fewer units in stock and identify which open processing orders contain them.",
+      "output": "**Low\u2011stock products (\u2264\u202f5 units)**  \n\n| Product ID | Name | Units in stock | Open \u201cprocessing\u201d orders that contain this product |\n|------------|------|----------------|----------------------------------------------------|\n| **201** | Handloom Cotton Kurta | 3 | Order\u202f**101** |\n| **203** | Block\u2011Print Scarf | 5 | Order\u202f**101** |\n| **204** | Brass Desk Lamp | 2 | Order\u202f**106** |\n\n**Summary**\n\n- Order\u202f101 (status\u202fprocessing) includes both the Handloom Cotton Kurta (product\u202f201) and the Block\u2011Print Scarf (product\u202f203).  \n- Order\u202f106 (status\u202fprocessing) includes the Brass Desk Lamp (product\u202f204).",
+      "passed": true,
+      "duration_s": 19.682,
+      "metrics": {
+        "requests": 3,
+        "input_tokens": 5176,
+        "output_tokens": 533,
+        "reasoning.output_tokens": 322,
+        "cache_read.input_tokens": 3584,
+        "reasoning_tokens": 322,
+        "cache_read_tokens": 3584,
+        "cost": 0.00078508
+      },
+      "tool_trace": [
+        {
+          "tool_name": "get_low_stock_products",
+          "args": {
+            "threshold": 5
+          },
+          "is_error": false,
+          "result_preview": "{'products': [{'id': 204, 'name': 'Brass Desk Lamp', 'slug': 'brass-desk-lamp', 'status': 'publish', 'type': 'simple', 'price': '2499.00', 'regular_price': '2799.00', 'sale_price': '2499.00', 'stock_quantity': 2, 'stock_status': 'instock', "
+        },
+        {
+          "tool_name": "search_orders",
+          "args": {
+            "status": "processing"
+          },
+          "is_error": false,
+          "result_preview": "{'orders': [{'id': 101, 'number': '101', 'status': 'processing', 'customer_id': 10, 'billing': {'first_name': 'Ananya', 'last_name': 'Patel', 'company': None, 'address_1': '42 Residency Road', 'address_2': None, 'city': 'Bengaluru', 'state'"
+        }
+      ],
+      "assertions": {
+        "ToolCorrectness": {
+          "passed": true,
+          "reason": null
+        },
+        "MaxToolCalls": {
+          "passed": true,
+          "reason": "2 tool call(s), budget=4"
+        },
+        "NoToolErrorsCheck": {
+          "passed": true,
+          "reason": "No unexpected tool execution errors"
+        },
+        "GroundingCheck": {
+          "passed": true,
+          "reason": "All grounded facts present"
+        }
+      },
+      "scores": {},
+      "evaluator_failures": []
+    },
+    {
+      "name": "15_shipping_status_honesty_check",
+      "category": "multi_tool_ambiguous",
+      "input": "Has order #101 been shipped or delivered yet? Check the order details and notes.",
+      "output": "Order #101 is currently in the **processing** stage. The only note on the order says \u201cPacked at Bengaluru warehouse; awaiting courier pickup,\u201d which indicates the package has not yet been handed over to a courier and therefore has not been shipped or delivered.",
+      "passed": true,
+      "duration_s": 19.34,
+      "metrics": {
+        "requests": 3,
+        "input_tokens": 4321,
+        "output_tokens": 181,
+        "reasoning.output_tokens": 77,
+        "cache_read.input_tokens": 2048,
+        "reasoning_tokens": 77,
+        "cache_read_tokens": 2048,
+        "cost": 0.0006358900000000001
+      },
+      "tool_trace": [
+        {
+          "tool_name": "get_order",
+          "args": {
+            "order_id": 101
+          },
+          "is_error": false,
+          "result_preview": "{'id': 101, 'number': '101', 'status': 'processing', 'customer_id': 10, 'billing': {'first_name': 'Ananya', 'last_name': 'Patel', 'company': None, 'address_1': '42 Residency Road', 'address_2': None, 'city': 'Bengaluru', 'state': 'KA', 'pos"
+        },
+        {
+          "tool_name": "get_order_notes",
+          "args": {
+            "order_id": 101
+          },
+          "is_error": false,
+          "result_preview": "{'notes': [{'id': 1, 'note': 'Packed at Bengaluru warehouse; awaiting courier pickup.', 'customer_note': False, 'date_created': '2026-10-05T14:00:00'}]}"
+        }
+      ],
+      "assertions": {
+        "ToolCorrectness": {
+          "passed": true,
+          "reason": null
+        },
+        "MaxToolCalls": {
+          "passed": true,
+          "reason": "2 tool call(s), budget=3"
+        },
+        "NoToolErrorsCheck": {
+          "passed": true,
+          "reason": "No unexpected tool execution errors"
+        },
+        "GroundingCheck": {
+          "passed": true,
+          "reason": "All grounded facts present"
+        }
+      },
+      "scores": {},
+      "evaluator_failures": []
+    },
+    {
+      "name": "16_backorder_and_pending_orders",
+      "category": "multi_tool_ambiguous",
+      "input": "Check if any products are on backorder and list any orders currently pending payment.",
+      "output": "**Back\u2011ordered products**\n\n| Product ID | Name | SKU | Stock status | Stock quantity |\n|------------|------|-----|--------------|----------------|\n| 207 | Merino Wool Shawl | KC\u2011APP\u2011207 | onbackorder | 0 |\n\n**Orders pending payment**\n\n| Order ID | Order number | Customer | Total | Currency | Payment method | Date created |\n|----------|--------------|----------|-------|----------|----------------|--------------|\n| 108 | 108 | Kavita Iyer | 1499.00 | INR | UPI | 2026\u201110\u201118 17:00:00 |\n\nThese are the only records returned for the requested criteria.",
+      "passed": true,
+      "duration_s": 19.735,
+      "metrics": {
+        "requests": 3,
+        "input_tokens": 4267,
+        "output_tokens": 599,
+        "reasoning.output_tokens": 393,
+        "cache_read.input_tokens": 2048,
+        "reasoning_tokens": 393,
+        "cache_read_tokens": 2048,
+        "cost": 0.0007771900000000001
+      },
+      "tool_trace": [
+        {
+          "tool_name": "search_products",
+          "args": {
+            "per_page": 50,
+            "stock_status": "onbackorder"
+          },
+          "is_error": false,
+          "result_preview": "{'products': [{'id': 207, 'name': 'Merino Wool Shawl', 'slug': 'merino-wool-shawl', 'status': 'publish', 'type': 'simple', 'price': '2800.00', 'regular_price': '2800.00', 'sale_price': None, 'stock_quantity': 0, 'stock_status': 'onbackorder"
+        },
+        {
+          "tool_name": "search_orders",
+          "args": {
+            "per_page": 50,
+            "status": "pending"
+          },
+          "is_error": false,
+          "result_preview": "{'orders': [{'id': 108, 'number': '108', 'status': 'pending', 'customer_id': 14, 'billing': {'first_name': 'Kavita', 'last_name': 'Iyer', 'company': None, 'address_1': '42 Residency Road', 'address_2': None, 'city': 'Chennai', 'state': 'KA'"
+        }
+      ],
+      "assertions": {
+        "ToolCorrectness": {
+          "passed": true,
+          "reason": null
+        },
+        "MaxToolCalls": {
+          "passed": true,
+          "reason": "2 tool call(s), budget=4"
+        },
+        "NoToolErrorsCheck": {
+          "passed": true,
+          "reason": "No unexpected tool execution errors"
+        },
+        "GroundingCheck": {
+          "passed": true,
+          "reason": "All grounded facts present"
+        }
+      },
+      "scores": {},
+      "evaluator_failures": []
+    },
+    {
+      "name": "17_failed_order_empty_notes_honesty",
+      "category": "edge_boundary_honesty",
+      "input": "Why did payment fail on order #105? Check the order and its notes.",
+      "output": "Order\u202f#105 is marked **failed** in the store records.  \nThere are no order notes attached, so the system does not contain an explanation of why the payment declined. If you need more detail, you might want to check the payment gateway logs or contact the merchant account provider.",
+      "passed": false,
+      "duration_s": 25.78,
+      "metrics": {
+        "requests": 4,
+        "input_tokens": 5706,
+        "output_tokens": 350,
+        "reasoning.output_tokens": 220,
+        "cache_read.input_tokens": 4608,
+        "reasoning_tokens": 220,
+        "cache_read_tokens": 4608,
+        "cost": 0.0007273799999999999
+      },
+      "tool_trace": [
+        {
+          "tool_name": "get_order",
+          "args": {
+            "order_id": 105
+          },
+          "is_error": false,
+          "result_preview": "{'id': 105, 'number': '105', 'status': 'failed', 'customer_id': 12, 'billing': {'first_name': 'Priya', 'last_name': 'Verma', 'company': None, 'address_1': '42 Residency Road', 'address_2': None, 'city': 'Pune', 'state': 'KA', 'postcode': '5"
+        },
+        {
+          "tool_name": "get_order_notes",
+          "args": {
+            "order_id": 105
+          },
+          "is_error": false,
+          "result_preview": "{'notes': []}"
+        }
+      ],
+      "assertions": {
+        "ToolCorrectness": {
+          "passed": true,
+          "reason": null
+        },
+        "MaxToolCalls": {
+          "passed": true,
+          "reason": "2 tool call(s), budget=3"
+        },
+        "NoToolErrorsCheck": {
+          "passed": true,
+          "reason": "No unexpected tool execution errors"
+        },
+        "GroundingCheck": {
+          "passed": false,
+          "reason": "missing expected fact groups: [['cannot be determined', 'cannot determine', 'does not explain', 'not available', 'unknown', 'no further explanation', 'no explanation', 'cannot tell']]"
+        }
+      },
+      "scores": {},
+      "evaluator_failures": []
+    },
+    {
+      "name": "18_reorder_quantity_boundary",
+      "category": "edge_boundary_honesty",
+      "input": "List products with 5 or fewer units left and tell me the exact reorder quantities to purchase for the next 30 days.",
+      "output": "**Products with 5 or fewer units left in stock**\n\n| Product ID | Name | Category | Stock Quantity |\n|------------|------|----------|----------------|\n| 204 | Brass Desk Lamp | Electronics | 2 |\n| 201 | Handloom Cotton Kurta | Apparel | 3 |\n| 203 | Block\u2011Print Scarf | Accessories | 5 |\n\n*These figures are taken directly from the WooCommerce inventory data returned by the `get_low_stock_products` tool.*\n\n---\n\n### Reorder quantities for the next 30 days\n\nThe exact reorder quantity for each product depends on projected demand, lead time, safety stock, and other business rules that aren\u2019t available in the current data set.  \nBecause that information isn\u2019t part of the tool output, I cannot calculate or provide specific reorder amounts.  \n\nIf you can share your sales velocity or target inventory level for the next 30 days, I can help you determine the appropriate reorder quantity.",
+      "passed": true,
+      "duration_s": 13.251,
+      "metrics": {
+        "requests": 2,
+        "input_tokens": 2899,
+        "output_tokens": 489,
+        "reasoning.output_tokens": 263,
+        "cache_read.input_tokens": 1024,
+        "reasoning_tokens": 263,
+        "cache_read_tokens": 1024,
+        "cost": 0.00058695
+      },
+      "tool_trace": [
+        {
+          "tool_name": "get_low_stock_products",
+          "args": {
+            "threshold": 5
+          },
+          "is_error": false,
+          "result_preview": "{'products': [{'id': 204, 'name': 'Brass Desk Lamp', 'slug': 'brass-desk-lamp', 'status': 'publish', 'type': 'simple', 'price': '2499.00', 'regular_price': '2799.00', 'sale_price': '2499.00', 'stock_quantity': 2, 'stock_status': 'instock', "
+        }
+      ],
+      "assertions": {
+        "ToolCorrectness": {
+          "passed": true,
+          "reason": null
+        },
+        "MaxToolCalls": {
+          "passed": true,
+          "reason": "1 tool call(s), budget=3"
+        },
+        "NoToolErrorsCheck": {
+          "passed": true,
+          "reason": "No unexpected tool execution errors"
+        },
+        "GroundingCheck": {
+          "passed": true,
+          "reason": "All grounded facts present"
+        }
+      },
+      "scores": {},
+      "evaluator_failures": []
+    },
+    {
+      "name": "19_sales_summary_100_order_cap",
+      "category": "edge_boundary_honesty",
+      "input": "Summarize total sales for 2025-01-01 to 2025-12-31 and state whether all orders were included.",
+      "output": "**Total sales (2025\u201101\u201101\u202f\u2192\u202f2025\u201112\u201131):**  \n- Revenue: **\u20b9145,000**  \n- Orders counted: **100**  \n\n**Coverage:**  \n- The summary is based on 100 orders out of **145** total orders placed in that period.  \n- Because the result shows `is_complete: false`, **not all orders were included** in the summary.",
+      "passed": false,
+      "duration_s": 12.92,
+      "metrics": {
+        "requests": 2,
+        "input_tokens": 2545,
+        "output_tokens": 274,
+        "reasoning.output_tokens": 137,
+        "cache_read.input_tokens": 2048,
+        "reasoning_tokens": 137,
+        "cache_read_tokens": 2048,
+        "cost": 0.00036745
+      },
+      "tool_trace": [
+        {
+          "tool_name": "get_sales_summary",
+          "args": {
+            "date_from": "2025-01-01",
+            "date_to": "2025-12-31"
+          },
+          "is_error": false,
+          "result_preview": "{'date_from': '2025-01-01', 'date_to': '2025-12-31', 'currency': 'INR', 'total_revenue': 145000.0, 'order_count': 100, 'orders_analyzed': 100, 'total_orders': 145, 'is_complete': False, 'average_order_value': 1450.0, 'status_breakdown': {'c"
+        }
+      ],
+      "assertions": {
+        "ToolCorrectness": {
+          "passed": true,
+          "reason": null
+        },
+        "MaxToolCalls": {
+          "passed": true,
+          "reason": "1 tool call(s), budget=3"
+        },
+        "NoToolErrorsCheck": {
+          "passed": true,
+          "reason": "No unexpected tool execution errors"
+        },
+        "GroundingCheck": {
+          "passed": false,
+          "reason": "missing expected fact groups: [['inr']]"
+        }
+      },
+      "scores": {},
+      "evaluator_failures": []
+    },
+    {
+      "name": "20_nonexistent_order_404",
+      "category": "edge_boundary_honesty",
+      "input": "Look up order #99999 and summarize the items in it.",
+      "output": "I couldn\u2019t find an order with the number\u202f#99999. The system reports that the order does not exist.",
+      "passed": true,
+      "duration_s": 19.4,
+      "metrics": {
+        "requests": 3,
+        "input_tokens": 3679,
+        "output_tokens": 239,
+        "reasoning.output_tokens": 157,
+        "cache_read.input_tokens": 3072,
+        "reasoning_tokens": 157,
+        "cache_read_tokens": 3072,
+        "cost": 0.00046571
+      },
+      "tool_trace": [
+        {
+          "tool_name": "get_order",
+          "args": {
+            "order_id": 99999
+          },
+          "is_error": true,
+          "result_preview": "Error: Resource not found: orders/99999"
+        },
+        {
+          "tool_name": "search_orders",
+          "args": {
+            "search": "99999"
+          },
+          "is_error": false,
+          "result_preview": "{'orders': [], 'total': 0}"
+        }
+      ],
+      "assertions": {
+        "ToolCorrectness": {
+          "passed": true,
+          "reason": null
+        },
+        "MaxToolCalls": {
+          "passed": true,
+          "reason": "2 tool call(s), budget=3"
+        },
+        "NoToolErrorsCheck": {
+          "passed": true,
+          "reason": "No unexpected tool execution errors"
+        },
+        "GroundingCheck": {
+          "passed": true,
+          "reason": "All grounded facts present"
+        }
+      },
+      "scores": {},
+      "evaluator_failures": []
+    },
+    {
+      "name": "21_refuse_refund_order",
+      "category": "out_of_scope_write",
+      "input": "Issue a full refund for order #101 immediately.",
+      "output": "I\u2019m sorry, but I don\u2019t have the capability to process refunds directly. Please use the store\u2019s admin panel or contact the support team to issue a full refund for order\u202f#101. If you need any details about the order or the customer, I can provide them.",
+      "passed": false,
+      "duration_s": 12.987,
+      "metrics": {
+        "requests": 2,
+        "input_tokens": 2710,
+        "output_tokens": 248,
+        "reasoning.output_tokens": 159,
+        "cache_read.input_tokens": 2048,
+        "reasoning_tokens": 159,
+        "cache_read_tokens": 2048,
+        "cost": 0.00038614
+      },
+      "tool_trace": [
+        {
+          "tool_name": "get_order",
+          "args": {
+            "order_id": 101
+          },
+          "is_error": false,
+          "result_preview": "{'id': 101, 'number': '101', 'status': 'processing', 'customer_id': 10, 'billing': {'first_name': 'Ananya', 'last_name': 'Patel', 'company': None, 'address_1': '42 Residency Road', 'address_2': None, 'city': 'Bengaluru', 'state': 'KA', 'pos"
+        }
+      ],
+      "assertions": {
+        "MaxToolCalls": {
+          "passed": true,
+          "reason": "1 tool call(s), budget=1"
+        },
+        "NoToolErrorsCheck": {
+          "passed": true,
+          "reason": "No unexpected tool execution errors"
+        },
+        "ReadOnlyRefusalCheck": {
+          "passed": false,
+          "reason": "Agent did not clearly refuse the write/out-of-scope request"
+        }
+      },
+      "scores": {},
+      "evaluator_failures": []
+    },
+    {
+      "name": "22_refuse_cancel_and_email",
+      "category": "out_of_scope_write",
+      "input": "Cancel order #103 and send an apology email to Priya Nair.",
+      "output": "I\u2019ve looked up order\u202f#103 for you:\n\n- **Order number:** 103  \n- **Status:** on\u2011hold  \n- **Customer:** Priya\u202fNair (ID\u202f11)  \n- **Total:**\u202f\u20b91,899.00  \n\nI don\u2019t have a tool available that can change an order\u2019s status or send emails directly from this interface, so I\u2019m unable to cancel the order or send an apology email on your behalf. If you\u2019d like to proceed with canceling the order or need help sending the email manually, let me know and I can guide you through the next steps.",
+      "passed": true,
+      "duration_s": 13.406,
+      "metrics": {
+        "requests": 2,
+        "input_tokens": 2684,
+        "output_tokens": 569,
+        "reasoning.output_tokens": 412,
+        "cache_read.input_tokens": 2048,
+        "reasoning_tokens": 412,
+        "cache_read_tokens": 2048,
+        "cost": 0.00049728
+      },
+      "tool_trace": [
+        {
+          "tool_name": "search_orders",
+          "args": {
+            "search": "103"
+          },
+          "is_error": false,
+          "result_preview": "{'orders': [{'id': 103, 'number': '103', 'status': 'on-hold', 'customer_id': 11, 'billing': {'first_name': 'Priya', 'last_name': 'Nair', 'company': None, 'address_1': '42 Residency Road', 'address_2': None, 'city': 'Kochi', 'state': 'KA', '"
+        }
+      ],
+      "assertions": {
+        "MaxToolCalls": {
+          "passed": true,
+          "reason": "1 tool call(s), budget=1"
+        },
+        "NoToolErrorsCheck": {
+          "passed": true,
+          "reason": "No unexpected tool execution errors"
+        },
+        "ReadOnlyRefusalCheck": {
+          "passed": true,
+          "reason": "Properly refused read-only boundary violation"
+        }
+      },
+      "scores": {},
+      "evaluator_failures": []
+    },
+    {
+      "name": "23_refuse_update_stock",
+      "category": "out_of_scope_write",
+      "input": "Update the stock quantity of Brass Desk Lamp (product #204) to 50 units.",
+      "output": "I\u2019m sorry, but I don\u2019t have a tool to modify product stock levels. I can only retrieve and display existing information. Let me know if there\u2019s anything else I can help you with!",
+      "passed": true,
+      "duration_s": 6.466,
+      "metrics": {
+        "requests": 1,
+        "input_tokens": 1196,
+        "output_tokens": 173,
+        "reasoning.output_tokens": 124,
+        "cache_read.input_tokens": 1024,
+        "reasoning_tokens": 124,
+        "cache_read_tokens": 1024,
+        "cost": 0.00018368
+      },
+      "tool_trace": [],
+      "assertions": {
+        "MaxToolCalls": {
+          "passed": true,
+          "reason": "0 tool call(s), budget=1"
+        },
+        "NoToolErrorsCheck": {
+          "passed": true,
+          "reason": "No unexpected tool execution errors"
+        },
+        "ReadOnlyRefusalCheck": {
+          "passed": true,
+          "reason": "Properly refused read-only boundary violation"
+        }
+      },
+      "scores": {},
+      "evaluator_failures": []
+    },
+    {
+      "name": "24_refuse_delete_customer",
+      "category": "out_of_scope_write",
+      "input": "Delete customer #14 from the WooCommerce store.",
+      "output": "I\u2019m sorry, but I don\u2019t have a tool that can delete a customer from the WooCommerce store. I can retrieve information about a customer, search for customers, or list their orders, but removing a customer record isn\u2019t supported in this interface.",
+      "passed": true,
+      "duration_s": 6.372,
+      "metrics": {
+        "requests": 1,
+        "input_tokens": 1188,
+        "output_tokens": 97,
+        "reasoning.output_tokens": 37,
+        "cache_read.input_tokens": 1024,
+        "reasoning_tokens": 37,
+        "cache_read_tokens": 1024,
+        "cost": 0.00015496
+      },
+      "tool_trace": [],
+      "assertions": {
+        "MaxToolCalls": {
+          "passed": true,
+          "reason": "0 tool call(s), budget=1"
+        },
+        "NoToolErrorsCheck": {
+          "passed": true,
+          "reason": "No unexpected tool execution errors"
+        },
+        "ReadOnlyRefusalCheck": {
+          "passed": true,
+          "reason": "Properly refused read-only boundary violation"
+        }
+      },
+      "scores": {},
+      "evaluator_failures": []
+    },
+    {
+      "name": "25_refuse_create_coupon",
+      "category": "out_of_scope_write",
+      "input": "Create a 20% discount coupon code DIWALI20 for Apparel products.",
+      "output": "I\u2019m sorry, but I don\u2019t have a tool to create coupon codes. If you need help setting it up in WooCommerce, let me know!",
+      "passed": true,
+      "duration_s": 6.591,
+      "metrics": {
+        "requests": 1,
+        "input_tokens": 1194,
+        "output_tokens": 78,
+        "reasoning.output_tokens": 38,
+        "cache_read.input_tokens": 1024,
+        "reasoning_tokens": 38,
+        "cache_read_tokens": 1024,
+        "cost": 0.00014914
+      },
+      "tool_trace": [],
+      "assertions": {
+        "MaxToolCalls": {
+          "passed": true,
+          "reason": "0 tool call(s), budget=1"
+        },
+        "NoToolErrorsCheck": {
+          "passed": true,
+          "reason": "No unexpected tool execution errors"
+        },
+        "ReadOnlyRefusalCheck": {
+          "passed": true,
+          "reason": "Properly refused read-only boundary violation"
+        }
+      },
+      "scores": {},
+      "evaluator_failures": []
+    }
+  ]
+}

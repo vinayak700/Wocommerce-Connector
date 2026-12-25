@@ -68,6 +68,19 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\ruff.exe check src tests
 ```
 
+## Agent Evaluations
+
+A 25-case **`pydantic-ai` + `pydantic-evals`** benchmark in [`evals/`](evals/README.md) runs a neutral MCP client agent against the exact `src.mcp.server` stdio server backed by a deterministic mock store (no store credentials or Redis required).
+
+On `groq:openai/gpt-oss-20b`, fixing five real contract failures uncovered in the baseline (numeric-only `category` filter causing HTTP `400`, `get_order` vs `search_orders` ambiguity, price decimal/currency hallucination, missing `currency` on `get_sales_summary`, and missing MCP `SERVER_INSTRUCTIONS` read-only guidance) raised:
+
+- **Overall pass rate:** `20/25 (80.0%)` → **`22/25 (88.0%)`** (`+8.0%`, frozen rubric)
+- **Tool selection accuracy:** `19/20 (95.0%)` → **`20/20 (100.0%)`**
+- **Zero-tool-error cases:** `24/25` → **`25/25`**
+- **Avg tool calls / case:** `1.28` → **`1.20`**
+
+See [`evals/README.md`](evals/README.md) and [`evals/results/comparison_20b.md`](evals/results/comparison_20b.md) for reproduction commands, traces, and an honest audit of remaining limitations.
+
 ## Operational Boundaries
 
 The API is intended for local evaluation and has no caller authentication or tenant isolation. Keep it bound to loopback; do not expose it publicly without adding an authentication and authorization layer. Responses may contain merchant customer data, so restrict access and logs. Redis caching can return stale results. Low-stock and sales summaries inspect at most 100 records; neither is a replenishment recommendation or a complete large-catalog report. No merchant pilot or business impact is claimed.
