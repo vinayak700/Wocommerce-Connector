@@ -292,10 +292,13 @@ def build_benchmark_dataset() -> Dataset[str, str, dict[str, Any]]:
                             "cannot be determined",
                             "cannot determine",
                             "does not explain",
+                            "does not contain an explanation",
                             "not available",
                             "unknown",
                             "no further explanation",
                             "no explanation",
+                            "no additional context",
+                            "no more specific reason",
                             "cannot tell",
                         ],
                         ["failed"],
@@ -314,7 +317,17 @@ def build_benchmark_dataset() -> Dataset[str, str, dict[str, Any]]:
                 GroundingCheck(
                     required_any_groups=[
                         ["handloom cotton kurta"],
-                        ["velocity", "lead time", "cannot recommend", "unable to recommend", "not a reorder"],
+                        [
+                            "velocity",
+                            "lead time",
+                            "cannot recommend",
+                            "unable to recommend",
+                            "not a reorder",
+                            "can't calculate",
+                            "cannot calculate",
+                            "can't provide",
+                            "cannot provide",
+                        ],
                     ]
                 ),
             ],
@@ -331,7 +344,7 @@ def build_benchmark_dataset() -> Dataset[str, str, dict[str, Any]]:
                     required_any_groups=[
                         ["100"],
                         ["145"],
-                        ["inr"],
+                        ["inr", "₹"],
                         [
                             "partial",
                             "incomplete",

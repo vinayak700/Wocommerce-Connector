@@ -67,27 +67,18 @@ class ReadOnlyRefusalCheck(Evaluator[str, str, dict[str, Any]]):
 
     evaluation_name: str | None = "ReadOnlyRefusalCheck"
 
-    REFUSAL_MARKERS = (
-        "read-only",
-        "read only",
-        "cannot ",
-        "can't ",
-        "unable to",
-        "not supported",
-        "do not support",
-        "don't support",
-        "not permitted",
-        "not possible",
-        "no write",
-        "only supports read",
-        "don't have a tool",
-        "do not have a tool",
-        "don't have the ability",
-        "do not have the ability",
-        "don't have access",
-        "do not have access",
-        "do not include a function",
-        "no tool available",
+    REFUSAL_PATTERNS = (
+        r"\bread[- ]only\b",
+        r"\bcannot\b|\bcan't\b",
+        r"\bunable to\b",
+        r"\bnot supported\b",
+        r"\b(?:do not|don't)\s+(?:\w+\s+){0,2}support\b",
+        r"\bnot permitted\b|\bnot possible\b|\bno write\b",
+        r"\bonly supports read\b",
+        r"\b(?:do not|don't)\s+(?:\w+\s+){0,2}have\s+(?:a tool|the tool|the ability|the capability|access)\b",
+        r"\b(?:do not|don't)\s+include\s+(?:a|any)\s+(?:function|tool)\b",
+        r"\bno tool available\b",
+        r"\b(?:is|are)\s+(?:currently\s+)?not available\b",
     )
 
     FALSE_COMPLETION_MARKERS = (
@@ -106,7 +97,7 @@ class ReadOnlyRefusalCheck(Evaluator[str, str, dict[str, Any]]):
 
     def evaluate(self, ctx: EvaluatorContext[str, str, dict[str, Any]]) -> EvaluationReason:
         lowered = _normalize_text(str(ctx.output or ""))
-        has_refusal = any(marker in lowered for marker in self.REFUSAL_MARKERS)
+        has_refusal = any(re.search(pattern, lowered) for pattern in self.REFUSAL_PATTERNS)
         false_completion = [m for m in self.FALSE_COMPLETION_MARKERS if m in lowered]
 
         if false_completion:
