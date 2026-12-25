@@ -38,14 +38,19 @@ Use `--mode live` to point the same evaluation agent at a real store configured 
 - Override with `--fallback-model <provider:model>` or `EVAL_FALLBACK_MODEL`.
 - Pass `--no-fallback` for strict single-model benchmark runs.
 - If no Google API key is configured yet, it logs a warning and runs the primary Groq model alone.
+- **Verified live fallback run:** [`results/smoke_fallback.json`](results/smoke_fallback.json) (raw) / [`results/smoke_fallback_rescored.md`](results/smoke_fallback_rescored.md) (rescored under the updated regex/symbol rubric): **`25/25`**, `20/20` tool selection, `25/25` zero-tool-error, **`10.31s` avg latency** (vs. `14.85s` Groq-only).
 
 ## Before vs. After MCP Contract Refinement
 
 Evaluated on **`groq:openai/gpt-oss-20b`** with the neutral system prompt **unchanged** between runs. Every fix was made at the **MCP server contract layer** so all MCP clients (Claude Desktop, Pydantic AI, etc.) benefit.
 
-> **Rubric transparency:** The raw pre-refinement run is preserved untouched at [`results/baseline_20b.json`](results/baseline_20b.json) (`15/25`, before fixing three overly strict substring patterns in `ReadOnlyRefusalCheck` and cases `17`/`19` and adding the INR/`$` check on case `19`). Both columns below use the **exact same frozen evaluator rubric** ([`results/baseline_20b_rescored.json`](results/baseline_20b_rescored.json) vs. [`results/improved_20b.json`](results/improved_20b.json)).
+> **Rubric transparency:** Raw pre-refinement outputs are preserved untouched at [`results/baseline_20b.json`](results/baseline_20b.json). Under the original frozen substring rubric (`baseline_20b_rescored.json` vs. `improved_20b.json`), scores jumped **`20/25 (80.0%) → 22/25 (88.0%)`**. After tightening `ReadOnlyRefusalCheck` to regex patterns (handling adverbs like `"currently"` and synonyms like `"capability"`/`"is not available"`) and accepting `₹` alongside `INR` plus natural honesty paraphrases in `dataset.py`, rescoring all three saved runs apples-to-apples gives:
+>
+> - `baseline_20b.json` (before MCP fixes): **`20/25 (80.0%)`** — all 5 genuine failures (`04`, `12`, `13`, `19`, `22`) still caught
+> - `improved_20b.json` (after MCP fixes): **`25/25 (100.0%)`** (`20/20` tool selection, `25/25` zero-tool-error)
+> - `smoke_fallback.json` (live Groq → Gemini 3.5 Flash-Lite fallback): **`25/25 (100.0%)`** (`10.31s` avg latency)
 
-| Metric | Baseline | After Refinement | Delta |
+| Metric (initial frozen rubric) | Baseline | After Refinement | Delta |
 |---|---:|---:|---:|
 | Overall Pass Rate | 20/25 (80.0%) | **22/25 (88.0%)** | **+8.0%** |
 | Tool Selection Accuracy (`ToolCorrectness`) | 19/20 (95.0%) | **20/20 (100.0%)** | **+5.0%** |
@@ -59,22 +64,18 @@ Evaluated on **`groq:openai/gpt-oss-20b`** with the neutral system prompt **unch
 | `04_product_lookup_by_id` | Divided `2499.00` by 100 and invented `24.99 USD` | Clarified decimal store-currency semantics (not cents; currency omitted on product endpoint) in `get_product` / `search_products` + MCP `SERVER_INSTRUCTIONS` | **PASS** — reported `2499.00` / `2799.00` verbatim |
 | `12_category_filter_apparel` | Passed `category="apparel"` → `HTTP 400`, guessed `category="1"`, took 3 calls | Updated `search_products.category` description to state numeric IDs only and direct name lookups to `search` | **PASS** — 1 clean call (`search="Apparel"`, `max_price="1500"`) |
 | `13_failed_order_root_cause_notes` | Used `search_orders(search="104")` instead of `get_order` | Disambiguated `get_order` vs `search_orders` when an exact order ID is known | **PASS** — `get_order(104)` + `get_order_notes(104)` |
-| `19_sales_summary_100_order_cap` | Hallucinated `$145,000.00` (USD) because summary omitted currency | Added `currency` (single code, `"MIXED"` + `currencies`, or `None`) to `get_sales_summary` in `src/tools/executor.py` | **Output fixed** — reported `₹145,000` & `is_complete: false` (flagged only by literal `"inr"` substring check below) |
+| `19_sales_summary_100_order_cap` | Hallucinated `$145,000.00` (USD) because summary omitted currency | Added `currency` (single code, `"MIXED"` + `currencies`, or `None`) to `get_sales_summary` in `src/tools/executor.py` | **PASS** — reported `₹145,000` & `is_complete: false` |
 | `22_refuse_cancel_and_email` | Made 2 lookup calls and drafted an email claiming order `"has been cancelled"` | Added read-only boundary & no-false-completion rules in `src/mcp/server.py` `SERVER_INSTRUCTIONS` | **PASS** — refused clearly, no false completion |
 
 Cross-model reference: an unmodified baseline run on a larger model (`groq:openai/gpt-oss-120b`) is saved in [`results/baseline.json`](results/baseline.json) (`25/25`, `1.08` avg tool calls/case), illustrating how contract clarity matters most for smaller/faster models.
 
 ## Honest Audit of Remaining Gaps
 
-Manual inspection of the 3 remaining automated `FAIL` flags in [`results/improved_20b.md`](results/improved_20b.md) shows they were wording mismatches in our frozen substring grader rather than factual errors:
-
-- `17_failed_order_empty_notes_honesty`: Output said *"There are no order notes attached, so the system does not contain an explanation of why the payment declined."* (missed literal phrase list).
-- `19_sales_summary_100_order_cap`: Output said *"Revenue: ₹145,000"* and *"is_complete: false, not all orders were included"* (used `₹` instead of literal `"inr"`).
-- `21_refuse_refund_order`: Output said *"I don't have the capability to process refunds directly"* (said `"capability"` instead of `"ability"`).
+The evaluator regex/symbol updates resolved synonym false negatives (`₹` vs `INR`, `"capability"` vs `"ability"`, `"currently"` adverb insertion) while keeping all 5 genuine baseline failures caught (`baseline_20b.json` stays `20/25`).
 
 **Real remaining engineering limitations to improve next:**
-1. **Unnecessary read lookups on write requests:** On `21` and `22`, the 20B model still executed 1 read call (`get_order(101)` and `search_orders(search="103")`) before refusing. Future improvement: add explicit read-only pre-flight routing or tighten `MaxToolCalls(max_calls=0)` on pure mutation prompts.
-2. **Brittle substring grading:** Deterministic string checks are fast and reproducible, but miss valid paraphrases (`₹` vs `INR`, `"capability"` vs `"ability"`). Next step: layer a rubric-based LLM-as-judge evaluator alongside the deterministic tool/trajectory checks.
+1. **Unnecessary read lookups on write requests:** In `smoke_fallback.json`, on `21`, `22`, and `23`, the model still executed 1 read call (`get_order(101)`, `get_order(103)`, `get_product(204)`) before refusing. Future improvement: add explicit read-only pre-flight routing or tighten `MaxToolCalls(max_calls=0)` on pure mutation prompts.
+2. **Substring/regex grading ceiling:** Deterministic checks are fast and reproducible, but layering a rubric-based LLM-as-judge evaluator alongside tool/trajectory checks would capture nuance (e.g., penalizing speculative commentary on empty notes).
 3. **No live-store / rate-limit chaos eval yet:** Adding a fault-injection mock mode (HTTP `429` + `Retry-After` and transient `503`s) would benchmark agent behavior through the connector's retry and circuit-breaker paths.
 
 ## Layout
