@@ -1,0 +1,6 @@
+-r requirements.txt
+
+pydantic-ai-slim[mcp,google,groq]>=2.80.0
+pydantic-evals[logfire]>=2.80.0
+mcp>=1.0.0,<2.0.0
+starlette<1.0.0
