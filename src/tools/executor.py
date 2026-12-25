@@ -78,6 +78,7 @@ class ToolExecutor:
             total_revenue = 0.0
             status_counts = {}
             product_counts = {}
+            currencies: set[str] = set()
             
             for o in orders:
                 # Parse total safely
@@ -85,6 +86,10 @@ class ToolExecutor:
                     total_revenue += float(o.total or 0)
                 except (ValueError, TypeError):
                     pass
+
+                order_currency = getattr(o, "currency", None)
+                if order_currency:
+                    currencies.add(str(order_currency))
                     
                 status = o.status or "unknown"
                 status_counts[status] = status_counts.get(status, 0) + 1
@@ -94,10 +99,16 @@ class ToolExecutor:
 
             # Sort products by frequency
             top_products = [{"name": name, "quantity": qty} for name, qty in sorted(product_counts.items(), key=lambda x: x[1], reverse=True)[:5]]
-            
-            return {
+
+            summary_currency = (
+                next(iter(currencies))
+                if len(currencies) == 1
+                else ("MIXED" if len(currencies) > 1 else None)
+            )
+            summary: dict[str, Any] = {
                 "date_from": date_from,
                 "date_to": date_to,
+                "currency": summary_currency,
                 "total_revenue": round(total_revenue, 2),
                 "order_count": len(orders),
                 "orders_analyzed": len(orders),
@@ -107,5 +118,8 @@ class ToolExecutor:
                 "status_breakdown": status_counts,
                 "top_products": top_products
             }
+            if len(currencies) > 1:
+                summary["currencies"] = sorted(currencies)
+            return summary
         else:
             raise ValueError(f"Unknown tool: {tool_name}")

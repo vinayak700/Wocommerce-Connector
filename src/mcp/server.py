@@ -32,7 +32,14 @@ from src.tools.executor import ToolExecutor
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-server = Server("woocommerce-connector")
+SERVER_INSTRUCTIONS = """Read-only WooCommerce connector.
+- This server supports read operations only. It cannot issue refunds, cancel orders, update stock, delete customers, create coupons, modify store data, or send emails.
+- For write or mutation requests, refuse immediately without calling lookup tools, and never draft messages stating that an action was completed when it was not.
+- Prefer direct lookup tools (get_order, get_product, get_customer) when a specific ID is known; use search_* tools for filtering or discovery.
+- Product category filters require a numeric WooCommerce category ID (never a slug or name); use search_products(search=...) when the ID is unknown.
+- Prices and totals are decimal strings in the store currency (not cents). Never divide prices by 100 or assume USD/$; report currency only when returned by a tool."""
+
+server = Server("woocommerce-connector", instructions=SERVER_INSTRUCTIONS)
 
 # Initialized in main()
 _registry: ToolRegistry | None = None
@@ -62,33 +69,51 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
     return [TextContent(type="text", text=json.dumps(result.data, indent=2, default=str))]
 
 
-async def main():
-    """Run the MCP server with full WooCommerce client stack."""
+async def initialize_stack(
+    settings: Settings,
+    redis: Redis,
+    transport=None,
+) -> tuple[ToolRegistry, ToolExecutor, WooCommerceClient]:
+    """Initialize the WooCommerce client, domain operations, registry, and executor."""
+    cache = CacheStore(redis, enabled=settings.cache_enabled)
+    rate_limiter = TokenBucketRateLimiter(
+        redis,
+        settings.rate_limit_bucket_size,
+        settings.rate_limit_refill_rate,
+        enabled=settings.rate_limit_enabled,
+    )
+    circuit_breaker = CircuitBreaker(
+        settings.circuit_breaker_failure_threshold,
+        settings.circuit_breaker_recovery_timeout,
+        enabled=settings.circuit_breaker_enabled,
+    )
+    client = WooCommerceClient(
+        settings,
+        cache,
+        rate_limiter,
+        circuit_breaker,
+        transport=transport,
+    )
+
+    orders = OrderOperations(client, settings)
+    products = ProductOperations(client, settings)
+    customers = CustomerOperations(client, settings)
+    registry = ToolRegistry.create_default()
+    executor = ToolExecutor(orders, products, customers)
+    return registry, executor, client
+
+
+async def run_stdio_server(
+    settings: Settings,
+    redis: Redis,
+    transport=None,
+) -> None:
+    """Run the MCP stdio server with the provided settings, Redis client, and optional HTTP transport."""
     global _registry, _executor
 
-    settings = Settings()
-    if not all((settings.woo_base_url, settings.woo_consumer_key, settings.woo_consumer_secret)):
-        raise RuntimeError("Set WOO_BASE_URL, WOO_CONSUMER_KEY, and WOO_CONSUMER_SECRET")
-
-    redis = Redis.from_url(settings.redis_url, decode_responses=True)
     client = None
     try:
-        cache = CacheStore(redis, enabled=settings.cache_enabled)
-        rate_limiter = TokenBucketRateLimiter(
-            redis, settings.rate_limit_bucket_size, settings.rate_limit_refill_rate
-        )
-        circuit_breaker = CircuitBreaker(
-            settings.circuit_breaker_failure_threshold,
-            settings.circuit_breaker_recovery_timeout,
-        )
-        client = WooCommerceClient(settings, cache, rate_limiter, circuit_breaker)
-
-        orders = OrderOperations(client, settings)
-        products = ProductOperations(client, settings)
-        customers = CustomerOperations(client, settings)
-        _registry = ToolRegistry.create_default()
-        _executor = ToolExecutor(orders, products, customers)
-
+        _registry, _executor, client = await initialize_stack(settings, redis, transport=transport)
         logger.info("Starting WooCommerce connector MCP server")
         async with stdio_server() as (read_stream, write_stream):
             await server.run(read_stream, write_stream, server.create_initialization_options())
@@ -96,6 +121,16 @@ async def main():
         if client is not None:
             await client.close()
         await redis.close()
+
+
+async def main():
+    """Run the MCP server with full WooCommerce client stack."""
+    settings = Settings()
+    if not all((settings.woo_base_url, settings.woo_consumer_key, settings.woo_consumer_secret)):
+        raise RuntimeError("Set WOO_BASE_URL, WOO_CONSUMER_KEY, and WOO_CONSUMER_SECRET")
+
+    redis = Redis.from_url(settings.redis_url, decode_responses=True)
+    await run_stdio_server(settings, redis)
 
 
 if __name__ == "__main__":

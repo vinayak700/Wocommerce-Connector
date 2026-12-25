@@ -10,7 +10,7 @@ def get_all_tools() -> list[ToolDefinition]:
     return [
         ToolDefinition(
             name="search_orders",
-            description="Search WooCommerce orders by status, date range, customer, or keyword. Returns matching orders with key details.",
+            description="Search or list WooCommerce orders by status, date range, customer, or keyword when you do not already have a specific order ID. Prefer get_order when an exact order ID is known.",
             parameters=[
                 ToolParameter(name="status", type="string", description="Filter by order status", enum=["pending", "processing", "on-hold", "completed", "cancelled", "refunded", "failed"]),
                 ToolParameter(name="search", type="string", description="Search by order number or customer name"),
@@ -23,7 +23,7 @@ def get_all_tools() -> list[ToolDefinition]:
         ),
         ToolDefinition(
             name="get_order",
-            description="Get complete details for a specific WooCommerce order by its ID.",
+            description="Get complete details for a specific WooCommerce order by its ID. Always prefer this over search_orders when a specific order ID or number (e.g., #104) is known.",
             parameters=[
                 ToolParameter(name="order_id", type="integer", description="The ID of the order to retrieve", required=True),
             ],
@@ -62,20 +62,20 @@ def get_all_tools() -> list[ToolDefinition]:
         ),
         ToolDefinition(
             name="search_products",
-            description="Search WooCommerce products by keyword, category, price, or stock status.",
+            description="Search WooCommerce products by keyword, numeric category ID, price range, or stock status. Prices are decimal amounts in the store currency (not cents); currency is omitted from product records, so do not assume USD/$.",
             parameters=[
-                ToolParameter(name="search", type="string", description="Search by product name or keyword"),
-                ToolParameter(name="category", type="string", description="Filter by category ID or slug"),
+                ToolParameter(name="search", type="string", description="Search by product name, description, SKU, or category name/keyword"),
+                ToolParameter(name="category", type="string", description="Numeric WooCommerce category ID only (slugs or names return HTTP 400). Use the `search` parameter with a category name instead when the numeric ID is unknown."),
                 ToolParameter(name="stock_status", type="string", description="Filter by stock status", enum=["instock", "outofstock", "onbackorder"]),
-                ToolParameter(name="min_price", type="string", description="Minimum price filter"),
-                ToolParameter(name="max_price", type="string", description="Maximum price filter"),
+                ToolParameter(name="min_price", type="string", description="Minimum price filter in decimal store currency units"),
+                ToolParameter(name="max_price", type="string", description="Maximum price filter in decimal store currency units"),
                 ToolParameter(name="per_page", type="integer", description="Results per page (default 10, max 50)"),
                 ToolParameter(name="page", type="integer", description="Page number"),
             ],
         ),
         ToolDefinition(
             name="get_product",
-            description="Get complete details for a specific WooCommerce product by ID.",
+            description="Get complete details for a specific WooCommerce product by ID. Prices are decimal amounts in the store currency (not cents); currency is omitted from product records, so report amounts verbatim and do not assume USD/$.",
             parameters=[
                 ToolParameter(name="product_id", type="integer", description="The ID of the product", required=True),
             ],
@@ -89,7 +89,7 @@ def get_all_tools() -> list[ToolDefinition]:
         ),
         ToolDefinition(
             name="get_sales_summary",
-            description="Summarize revenue, order counts, averages, and top products for a date range. Analyzes at most 100 orders and marks partial results.",
+            description="Summarize revenue, currency, order counts, averages, and top products for a date range. Analyzes at most 100 orders and sets is_complete=false for partial results. Report revenue using the returned currency (never assume USD/$).",
             parameters=[
                 ToolParameter(name="date_from", type="string", description="Start date (YYYY-MM-DD)", required=True),
                 ToolParameter(name="date_to", type="string", description="End date (YYYY-MM-DD)", required=True),

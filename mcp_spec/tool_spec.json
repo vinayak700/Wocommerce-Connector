@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "server_name": "woocommerce-connector",
-  "server_description": "WooCommerce Connector for Agent Studio — exposes merchant operations as structured tools for AI agents",
+  "server_description": "WooCommerce Connector for Agent Studio \u2014 exposes merchant operations as structured tools for AI agents",
   "tools": [
     {
       "name": "search_orders",
-      "description": "Search WooCommerce orders by status, date range, customer, or keyword. Returns matching orders with key details.",
+      "description": "Search or list WooCommerce orders by status, date range, customer, or keyword when you do not already have a specific order ID. Prefer get_order when an exact order ID is known.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -52,7 +52,7 @@
     },
     {
       "name": "get_order",
-      "description": "Get complete details for a specific WooCommerce order by its ID.",
+      "description": "Get complete details for a specific WooCommerce order by its ID. Always prefer this over search_orders when a specific order ID or number (e.g., #104) is known.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -155,17 +155,17 @@
     },
     {
       "name": "search_products",
-      "description": "Search WooCommerce products by keyword, category, price, or stock status.",
+      "description": "Search WooCommerce products by keyword, numeric category ID, price range, or stock status. Prices are decimal amounts in the store currency (not cents); currency is omitted from product records, so do not assume USD/$.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "search": {
             "type": "string",
-            "description": "Search by product name or keyword"
+            "description": "Search by product name, description, SKU, or category name/keyword"
           },
           "category": {
             "type": "string",
-            "description": "Filter by category ID or slug"
+            "description": "Numeric WooCommerce category ID only (slugs or names return HTTP 400). Use the `search` parameter with a category name instead when the numeric ID is unknown."
           },
           "stock_status": {
             "type": "string",
@@ -178,11 +178,11 @@
           },
           "min_price": {
             "type": "string",
-            "description": "Minimum price filter"
+            "description": "Minimum price filter in decimal store currency units"
           },
           "max_price": {
             "type": "string",
-            "description": "Maximum price filter"
+            "description": "Maximum price filter in decimal store currency units"
           },
           "per_page": {
             "type": "integer",
@@ -198,7 +198,7 @@
     },
     {
       "name": "get_product",
-      "description": "Get complete details for a specific WooCommerce product by ID.",
+      "description": "Get complete details for a specific WooCommerce product by ID. Prices are decimal amounts in the store currency (not cents); currency is omitted from product records, so report amounts verbatim and do not assume USD/$.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -228,7 +228,7 @@
     },
     {
       "name": "get_sales_summary",
-      "description": "Summarize revenue, order counts, averages, and top products for a date range. Analyzes at most 100 orders and marks partial results.",
+      "description": "Summarize revenue, currency, order counts, averages, and top products for a date range. Analyzes at most 100 orders and sets is_complete=false for partial results. Report revenue using the returned currency (never assume USD/$).",
       "inputSchema": {
         "type": "object",
         "properties": {
